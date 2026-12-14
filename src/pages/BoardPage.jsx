@@ -4,6 +4,7 @@ import PostCard from '../components/board/PostCard';
 import './BoardPage.scss';
 import Modal from '../components/ui/Modal';
 import PostPreviewModal from '../components/board/PostPreviewModal';
+import BoardCalendar from '../components/board/BoardCalendar';
 
 
 export default function BoardPage({ selectedCategory = 'all' }) {
@@ -175,9 +176,10 @@ export default function BoardPage({ selectedCategory = 'all' }) {
       )}
 
       {viewMode === 'calendar' && (
-        <div className="board-calendar-placeholder">
-          Тут буде календар (знайдено {filteredPosts.length} записів)
-        </div>
+        <BoardCalendar
+          posts={filteredPosts}
+          onSelectPost={(post) => setSelectedPost(post)}
+        />
       )}
 
       <Modal
