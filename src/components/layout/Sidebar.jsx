@@ -1,8 +1,36 @@
 import { useState, useEffect } from 'react';
+import { NavLink, Link } from 'react-router-dom';
+import {
+  Calendar,
+  Image,
+  Users,
+  Folder,
+  Layers,
+  Sparkles,
+  Leaf,
+  Snowflake,
+  Flower2,
+  Sun,
+  User,
+  Film,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
 import { postsService } from '../../services/postsService';
-import {categoriesService} from '../../services/categoriesService';
+import { categoriesService } from '../../services/categoriesService';
+import { useSeasonTheme } from '../../hooks/useSeasonTheme';
 import Modal from '../ui/Modal';
 import './Sidebar.scss';
+
+const SEASON_ICONS = {
+  auto: Sparkles,
+  autumn: Leaf,
+  winter: Snowflake,
+  spring: Flower2,
+  summer: Sun,
+};
+
+const SEASON_CYCLE = ['auto', 'autumn', 'winter', 'spring', 'summer'];
 
 function CategoryNode({
   node,
@@ -24,25 +52,6 @@ function CategoryNode({
     if (hasChildren) {
       setIsExpanded((prev) => !prev);
     }
-  };
-
-  const handleCreateChild = (e) => {
-    e.stopPropagation();
-    onAddSubcategory(node.id, node.label);
-    setIsExpanded(true);
-    setIsActionOpen(false);
-  };
-
-  const handleRenameClick = (e) => {
-    e.stopPropagation();
-    onOpenRename(node.id, node.label);
-    setIsActionOpen(false);
-  };
-
-  const handleDeleteClick = (e) => {
-    e.stopPropagation();
-    onOpenDelete(node.id, node.label);
-    setIsActionOpen(false);
   };
 
   return (
@@ -78,13 +87,36 @@ function CategoryNode({
 
           {isActionOpen && (
             <div className="sidebar__dropdown">
-              <button type="button" onClick={handleCreateChild}>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAddSubcategory(node.id, node.label);
+                  setIsExpanded(true);
+                  setIsActionOpen(false);
+                }}
+              >
                 + Підпапка
               </button>
-              <button type="button" onClick={handleRenameClick}>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenRename(node.id, node.label);
+                  setIsActionOpen(false);
+                }}
+              >
                 Перейменувати
               </button>
-              <button type="button" className="is-danger" onClick={handleDeleteClick}>
+              <button
+                type="button"
+                className="is-danger"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenDelete(node.id, node.label);
+                  setIsActionOpen(false);
+                }}
+              >
                 Видалити
               </button>
             </div>
@@ -112,7 +144,15 @@ function CategoryNode({
   );
 }
 
-export default function Sidebar({ selectedCategory = 'all', onSelectCategory = () => {} }) {
+export default function Sidebar({
+  selectedCategory = 'all',
+  onSelectCategory = () => {},
+  isCollapsed = false,
+  onToggleCollapse = () => {},
+  isSliderOpen = true,
+  onToggleSlider = () => {},
+}) {
+  const { theme, setTheme } = useSeasonTheme();
   const [categories, setCategories] = useState([]);
   const [posts, setPosts] = useState([]);
   const [creatingFor, setCreatingFor] = useState(null);
@@ -137,10 +177,13 @@ export default function Sidebar({ selectedCategory = 'all', onSelectCategory = (
     loadData();
   }, []);
 
-  const openDeleteModal = (id, label) => {
-    setModalData({ type: 'delete', id, label });
+  const handleCycleTheme = () => {
+    const idx = SEASON_CYCLE.indexOf(theme);
+    const next = SEASON_CYCLE[(idx + 1) % SEASON_CYCLE.length];
+    setTheme(next);
   };
 
+  const openDeleteModal = (id, label) => setModalData({ type: 'delete', id, label });
   const openRenameModal = (id, label) => {
     setRenameValue(label);
     setModalData({ type: 'rename', id, label });
@@ -180,9 +223,7 @@ export default function Sidebar({ selectedCategory = 'all', onSelectCategory = (
     try {
       const updated = await categoriesService.deleteCategory(modalData.id);
       setCategories(updated);
-      if (selectedCategory === modalData.id) {
-        onSelectCategory('all');
-      }
+      if (selectedCategory === modalData.id) onSelectCategory('all');
       setModalData(null);
     } catch (err) {
       setErrorMessage(err.message);
@@ -191,97 +232,209 @@ export default function Sidebar({ selectedCategory = 'all', onSelectCategory = (
 
   const memoriesCount = posts.filter((p) => p.status === 'memory').length;
   const plansCount = posts.filter((p) => p.status === 'plan').length;
+  const CurrentSeasonIcon = SEASON_ICONS[theme] || Sparkles;
 
   return (
-    <aside className="sidebar">
-      <div className="sidebar__scroll-area">
-        <div className="sidebar__header-row">
-          <span className="sidebar__section-title">КОЛЕКЦІЇ</span>
-          <button
-            type="button"
-            className="sidebar__new-root-btn"
-            onClick={() => handleOpenCreate(null)}
-            title="Створити нову папку"
-          >
-            + Папка
-          </button>
-        </div>
+    <aside className={`sidebar ${isCollapsed ? 'is-collapsed' : ''}`}>
+      {/* Верхня частина: Логотип + кнопка згортання */}
+      <div className="sidebar__brand">
+        <Link className="sidebar__logo" to="/" title="LoomaBoard">
+          <span className="sidebar__logo-dot" />
+          {!isCollapsed && <span className="sidebar__logo-text">LoomaBoard</span>}
+        </Link>
 
-        {/* Кастомний банер помилки */}
-        {errorMessage && (
-          <div className="sidebar__error-banner">
-            <span>{errorMessage}</span>
-            <button type="button" onClick={() => setErrorMessage('')}>
-              ✕
+        <button
+          type="button"
+          className="sidebar__collapse-btn"
+          onClick={onToggleCollapse}
+          title={isCollapsed ? 'Розгорнути панель' : 'Згорнути в іконки'}
+          aria-label="Перемкнути вигляд панелі"
+        >
+          {isCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+        </button>
+      </div>
+
+      {/* Навігація по розділах */}
+      <nav className="sidebar__nav">
+        <NavLink to="/" end className="sidebar__nav-link" title="Дошка">
+          <Calendar size={17} strokeWidth={1.8} className="sidebar__nav-icon" />
+          {!isCollapsed && <span>Дошка</span>}
+        </NavLink>
+
+        <NavLink to="/gallery" className="sidebar__nav-link" title="Галерея 300×300">
+          <Image size={17} strokeWidth={1.8} className="sidebar__nav-icon" />
+          {!isCollapsed && <span>Галерея 300×300</span>}
+        </NavLink>
+
+        <NavLink to="/contacts" className="sidebar__nav-link" title="Контакти">
+          <Users size={17} strokeWidth={1.8} className="sidebar__nav-icon" />
+          {!isCollapsed && <span>Контакти</span>}
+        </NavLink>
+      </nav>
+
+      {/* Колекції / Папки */}
+      <div className="sidebar__scroll-area">
+        {isCollapsed ? (
+          <div className="sidebar__collapsed-folders">
+            <button
+              type="button"
+              className={`sidebar__icon-pill ${selectedCategory === 'all' ? 'is-active' : ''}`}
+              onClick={() => onSelectCategory('all')}
+              title={`Усі записи (${posts.length})`}
+            >
+              <Layers size={17} strokeWidth={1.8} />
             </button>
+            <button
+              type="button"
+              className="sidebar__icon-pill"
+              onClick={onToggleCollapse}
+              title="Відкрити папки колекцій"
+            >
+              <Folder size={17} strokeWidth={1.8} />
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="sidebar__header-row">
+              <span className="sidebar__section-title">КОЛЕКЦІЇ</span>
+              <button
+                type="button"
+                className="sidebar__new-root-btn"
+                onClick={() => handleOpenCreate(null)}
+                title="Створити нову папку"
+              >
+                + Папка
+              </button>
+            </div>
+
+            {errorMessage && (
+              <div className="sidebar__error-banner">
+                <span>{errorMessage}</span>
+                <button type="button" onClick={() => setErrorMessage('')}>
+                  ✕
+                </button>
+              </div>
+            )}
+
+            {creatingFor && (
+              <form className="sidebar__create-form" onSubmit={handleCreateSubmit}>
+                <span className="sidebar__create-hint">У: {creatingFor.parentLabel}</span>
+                <input
+                  type="text"
+                  placeholder="Назва папки..."
+                  value={newFolderName}
+                  onChange={(e) => setNewFolderName(e.target.value)}
+                  autoFocus
+                />
+                <div className="sidebar__create-actions">
+                  <button type="submit">Додати</button>
+                  <button type="button" onClick={() => setCreatingFor(null)}>
+                    ✕
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <ul className="sidebar__list">
+              <li className="sidebar__node">
+                <div
+                  className={`sidebar__item ${selectedCategory === 'all' ? 'is-active' : ''}`}
+                  style={{ '--level': 0 }}
+                  onClick={() => onSelectCategory('all')}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => e.key === 'Enter' && onSelectCategory('all')}
+                >
+                  <span className="sidebar__item-left">
+                    <span className="sidebar__arrow">◈</span>
+                    <span className="sidebar__label">Усі записи</span>
+                  </span>
+                  <span className="sidebar__count">{posts.length}</span>
+                </div>
+              </li>
+
+              {categories.map((node) => (
+                <CategoryNode
+                  key={node.id}
+                  node={node}
+                  level={0}
+                  selectedCategory={selectedCategory}
+                  onSelectCategory={onSelectCategory}
+                  onAddSubcategory={handleOpenCreate}
+                  onOpenRename={openRenameModal}
+                  onOpenDelete={openDeleteModal}
+                />
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+
+      {/* Нижній блок: Легенда, Сезон, Стрічка та Вхід */}
+      <div className="sidebar__footer">
+        {!isCollapsed && (
+          <div className="sidebar__legend">
+            <div className="sidebar__section-title">ЛЕГЕНДА</div>
+            <div className="sidebar__legend-row">
+              <span>
+                <i className="dot dot--memory" /> Спогади
+              </span>
+              <strong>{memoriesCount}</strong>
+            </div>
+            <div className="sidebar__legend-row">
+              <span>
+                <i className="dot dot--plan" /> Плани
+              </span>
+              <strong>{plansCount}</strong>
+            </div>
           </div>
         )}
 
-        {creatingFor && (
-          <form className="sidebar__create-form" onSubmit={handleCreateSubmit}>
-            <span className="sidebar__create-hint">У: {creatingFor.parentLabel}</span>
-            <input
-              type="text"
-              placeholder="Назва папки..."
-              value={newFolderName}
-              onChange={(e) => setNewFolderName(e.target.value)}
-              autoFocus
-            />
-            <div className="sidebar__create-actions">
-              <button type="submit">Додати</button>
-              <button type="button" onClick={() => setCreatingFor(null)}>
-                ✕
-              </button>
-            </div>
-          </form>
-        )}
-
-        <ul className="sidebar__list">
-          <li className="sidebar__node">
-            <div
-              className={`sidebar__item ${selectedCategory === 'all' ? 'is-active' : ''}`}
-              style={{ '--level': 0 }}
-              onClick={() => onSelectCategory('all')}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && onSelectCategory('all')}
+        <div className="sidebar__controls">
+          {!isSliderOpen && (
+            <button
+              type="button"
+              className={`sidebar__control-btn ${isCollapsed ? 'is-centered' : ''}`}
+              onClick={onToggleSlider}
+              title="Показати верхню стрічку спогадів"
             >
-              <span className="sidebar__item-left">
-                <span className="sidebar__arrow">◈</span>
-                <span className="sidebar__label">Усі записи</span>
-              </span>
-              <span className="sidebar__count">{posts.length}</span>
-            </div>
-          </li>
+              <Film size={16} strokeWidth={1.8} />
+              {!isCollapsed && <span>Показати спогади</span>}
+            </button>
+          )}
 
-          {categories.map((node) => (
-            <CategoryNode
-              key={node.id}
-              node={node}
-              level={0}
-              selectedCategory={selectedCategory}
-              onSelectCategory={onSelectCategory}
-              onAddSubcategory={handleOpenCreate}
-              onOpenRename={openRenameModal}
-              onOpenDelete={openDeleteModal}
-            />
-          ))}
-        </ul>
-      </div>
+          {isCollapsed ? (
+            <button
+              type="button"
+              className="sidebar__control-btn is-centered"
+              onClick={handleCycleTheme}
+              title="Змінити пору року"
+            >
+              <CurrentSeasonIcon size={17} strokeWidth={1.8} />
+            </button>
+          ) : (
+            <select
+              className="sidebar__season-select"
+              value={theme}
+              onChange={(e) => setTheme(e.target.value)}
+              aria-label="Оберіть пору року"
+            >
+              <option value="auto">Авто-сезон</option>
+              <option value="autumn">Осінь</option>
+              <option value="winter">Зима</option>
+              <option value="spring">Весна</option>
+              <option value="summer">Літо</option>
+            </select>
+          )}
 
-      <div className="sidebar__legend">
-        <div className="sidebar__section-title">ЛЕГЕНДА</div>
-        <div className="sidebar__legend-row">
-          <span>
-            <i className="dot dot--memory" /> Минуле • Спогади
-          </span>
-          <strong>{memoriesCount}</strong>
-        </div>
-        <div className="sidebar__legend-row">
-          <span>
-            <i className="dot dot--plan" /> Майбутнє • Плани
-          </span>
-          <strong>{plansCount}</strong>
+          <NavLink
+            className={`sidebar__auth-btn ${isCollapsed ? 'is-centered' : ''}`}
+            to="/auth"
+            title="Увійти"
+          >
+            <User size={16} strokeWidth={1.8} />
+            {!isCollapsed && <span>Увійти</span>}
+          </NavLink>
         </div>
       </div>
 
@@ -315,9 +468,7 @@ export default function Sidebar({ selectedCategory = 'all', onSelectCategory = (
               value={renameValue}
               onChange={(e) => setRenameValue(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && renameValue.trim()) {
-                  handleRenameSubmit();
-                }
+                if (e.key === 'Enter' && renameValue.trim()) handleRenameSubmit();
               }}
               autoFocus
             />
