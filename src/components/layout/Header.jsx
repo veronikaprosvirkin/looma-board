@@ -11,8 +11,24 @@ export default function Header() {
   const memoryPhotos = initialPosts.filter((post) => post.imageUrl);
   const marqueeItems = [...memoryPhotos, ...memoryPhotos];
 
+  const [isSliderOpen, setIsSliderOpen] = useState(() => {
+  const saved = localStorage.getItem('loomaboard_slider_open');
+  return saved === null ? true : saved === 'true';
+});
+
+const toggleSlider = () => {
+  setIsSliderOpen((prev) => {
+    const next = !prev;
+    localStorage.setItem('loomaboard_slider_open', String(next));
+    return next;
+  });
+};
+
   return (
     <header className="header">
+      {isSliderOpen && (
+    <div className="featured-slider-wrapper">
+    
       <div className="header__marquee">
         <span className="header__marquee-badge">FEATURED MEMORIES</span>
         <div className="header__marquee-track">
@@ -27,6 +43,17 @@ export default function Header() {
           ))}
         </div>
       </div>
+      <button
+      type="button"
+      className="featured-slider__close"
+      onClick={toggleSlider}
+      aria-label="Згорнути стрічку спогадів"
+      title="Згорнути"
+    >
+      ×
+    </button>
+  </div>
+      )}
 
       <div className="header__bar">
         <Link className="header__logo" to="/">
@@ -76,6 +103,15 @@ export default function Header() {
         </nav>
 
         <div className="header__actions">
+          {!isSliderOpen && (
+            <button
+              type="button"
+              className="header__season-select"
+              onClick={toggleSlider}
+            >
+              Показати спогади
+            </button>
+          )}
           <select
             className="header__season-select"
             value={theme}
