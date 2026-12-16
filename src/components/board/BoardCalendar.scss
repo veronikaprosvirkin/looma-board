@@ -1,14 +1,15 @@
 .board-calendar {
+  width: 100%;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: 14px;
-  padding: 12px 14px;
+  padding: 14px 16px;
 
   &__header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     gap: 12px;
   }
 
@@ -42,7 +43,7 @@
   &__grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
+    gap: 8px;
   }
 
   &__weekday {
@@ -55,11 +56,12 @@
 
   &__cell {
     position: relative;
-    height: clamp(88px, 11.5vh, 120px);
+    width: 100%;
+    aspect-ratio: 16 / 10;
     border-radius: 10px;
     border: 1px solid var(--border-color);
     background-color: var(--bg-page);
-    padding: 6px;
+    padding: 8px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -72,6 +74,17 @@
     &.is-empty {
       background: transparent;
       border-color: transparent;
+    }
+
+    &.is-today {
+      border: 2px solid var(--accent-plan);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-plan) 25%, transparent);
+
+      .board-calendar__day {
+        background-color: var(--accent-plan);
+        color: var(--bg-page);
+        font-weight: 700;
+      }
     }
 
     &.has-post {

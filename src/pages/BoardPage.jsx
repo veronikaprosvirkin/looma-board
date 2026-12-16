@@ -17,7 +17,15 @@ export default function BoardPage({ selectedCategory = 'all' }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
-  const [viewMode, setViewMode] = useState('feed'); // 'feed' | 'calendar'
+  const [viewMode, setViewMode] = useState(() => {
+  return localStorage.getItem('loomaboard_view_mode') || 'calendar';
+});
+
+  const handleChangeView = (mode) => {
+    setViewMode(mode);
+    localStorage.setItem('loomaboard_view_mode', mode);
+  };
+
   const [postToDelete, setPostToDelete] = useState(null);
   const [selectedPost, setSelectedPost] = useState(null);
 
@@ -123,16 +131,18 @@ export default function BoardPage({ selectedCategory = 'all' }) {
         </select>
 
         <button
-        type="button"
-        className={viewMode === 'calendar' ? 'active' : ''}
-        onClick={() => setViewMode('calendar')}>
+          type="button"
+          className={viewMode === 'calendar' ? 'active' : ''}
+          onClick={() => handleChangeView('calendar')}
+        >
           Calendar View
         </button>
 
         <button
-        type="button"
-        className={viewMode === 'feed' ? 'active' : ''}
-        onClick={() => setViewMode('feed')}>
+          type="button"
+          className={viewMode === 'feed' ? 'active' : ''}
+          onClick={() => handleChangeView('feed')}
+        >
           Feed View
         </button>
         </div>

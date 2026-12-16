@@ -28,10 +28,14 @@ export default function BoardCalendar({ posts = [], onSelectPost }) {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const startOffset = (new Date(year, month, 1).getDay() + 6) % 7;
 
-  const monthLabel = currentDate.toLocaleDateString('uk-UA', {
-    month: 'long',
-    year: 'numeric',
-  });
+  const monthLabel = currentDate
+  .toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })
+  .replace(/\s*р\.?$/i, '');
+
+  const todayKey = useMemo(() => {
+    const now = new Date();
+    return toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+  }, []);
 
   const handlePrevMonth = () => setCurrentDate(new Date(year, month - 1, 1));
   const handleNextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
@@ -72,12 +76,15 @@ export default function BoardCalendar({ posts = [], onSelectPost }) {
           const dateKey = toDateKey(year, month, day);
           const dayPosts = postsByDate[dateKey] || [];
           const primaryPost = dayPosts[0];
+          const isToday = dateKey === todayKey;
 
           return (
             <button
               key={dateKey}
               type="button"
-              className={`board-calendar__cell ${primaryPost ? 'has-post' : ''}`}
+              className={`board-calendar__cell ${primaryPost ? 'has-post' : ''} ${
+                isToday ? 'is-today' : ''
+              }`}
               disabled={!primaryPost}
               onClick={() => primaryPost && onSelectPost?.(primaryPost)}
             >
