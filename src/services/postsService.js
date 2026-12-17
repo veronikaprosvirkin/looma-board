@@ -1,4 +1,5 @@
 import initialPosts from '../data/mockPosts.json';
+import { geocodeLocation } from '../utils/geocodeLocation.js';
 
 const POSTS_KEY = 'looma_board_posts';
 
@@ -18,9 +19,20 @@ export const postsService = {
     try {
       const posts = await this.getAllPosts();
       const postWithId = { ...newPost, id: `post-${Date.now()}` };
+
+      if (postWithId.location?.trim()) {
+        const location = postWithId.location?.trim();
+        const coords = await geocodeLocation(location);
+        if (coords) {
+          postWithId.lat = coords.lat;
+          postWithId.lng = coords.lng;
+        }
+      }
+
       const updated = [postWithId, ...posts];
       localStorage.setItem(POSTS_KEY, JSON.stringify(updated));
       return updated;
+      
     } catch (error) {
       throw new Error('Не вдалося зберегти запис.', { cause: error });
     }
@@ -29,8 +41,26 @@ export const postsService = {
   async updatePost(updatedPost) {
     try {
       const posts = await this.getAllPosts();
+      const existing = posts.find((post) => post.id === updatedPost.id);
+      const nextPost = {...updatedPost};
+
+      const newLocation = updatedPost.location?.trim() || '';
+      const oldLocation = existing?.location?.trim() || '';
+
+      if(!newLocation) {
+        nextPost.lat = null;
+        nextPost.lng = null;
+      }
+      else if(newLocation !== oldLocation) {
+        const coords = await geocodeLocation(newLocation);
+        if (coords) {
+          nextPost.lat = coords.lat;
+          nextPost.lng = coords.lng;
+        }
+      }
+
       const updated = posts.map((post) =>
-        post.id === updatedPost.id ? { ...post, ...updatedPost } : post
+        post.id === updatedPost.id ? { ...post, ...nextPost } : post
       );
       localStorage.setItem(POSTS_KEY, JSON.stringify(updated));
       return updated;
