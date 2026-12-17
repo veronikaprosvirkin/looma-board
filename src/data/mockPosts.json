@@ -8,7 +8,9 @@
     "categoryPath": ["travel", "2026", "mountains"],
     "tags": ["гори", "осінь", "подорож"],
     "imageUrl": "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800",
-    "location": "Карпати, Україна"
+    "location": "Карпати, Україна",
+    "lat": 48.1602, 
+    "lng": 24.5003
   },
   {
     "id": "post-02",
@@ -20,7 +22,9 @@
     "categoryPath": ["study", "web-dev"],
     "tags": ["навчання", "react", "дедлайн"],
     "imageUrl": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800",
-    "location": "вулиця Григорія Сковороди, Київ, Україна"
+    "location": "вулиця Григорія Сковороди, Київ, Україна",
+    "lat": 50.4501,
+    "lng": 30.5234
   },
   {
     "id": "post-03",
@@ -30,7 +34,10 @@
     "status": "memory",
     "categoryPath": ["personal", "city"],
     "tags": ["київ", "кава", "настрій"],
-    "imageUrl": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800"
+    "imageUrl": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800",
+    "location": "Поділ, Київ, Україна",
+    "lat": 50.4675,
+    "lng": 30.5123
   },
   {
     "id": "post-04",
@@ -41,6 +48,9 @@
     "reminderTime": "48h",
     "categoryPath": ["travel", "2026", "cities"],
     "tags": ["львів", "зима", "вихідні"],
+    "location": "Львів, Україна",
+    "lat": 49.8383,
+    "lng": 24.0232,
     "imageUrl": "https://images.unsplash.com/photo-1565008576549-57569a49371d?w=800"
   },
   {
@@ -51,7 +61,10 @@
     "status": "memory",
     "categoryPath": ["personal", "events"],
     "tags": ["музика", "вечір", "натхнення"],
-    "imageUrl": "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=800"
+    "imageUrl": "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=800",
+    "location": "Філармонія, Київ, Україна",
+    "lat": 50.4501,
+    "lng": 30.5234
   },
   {
     "id": "post-06",
@@ -61,6 +74,9 @@
     "status": "plan",
     "reminderTime": "24h",
     "categoryPath": ["study", "design"],
+    "location": "Київ, Україна",
+    "lat": 50.4501,
+    "lng": 30.5234,
     "tags": ["дизайн", "портфоліо"],
     "imageUrl": "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800"
   },
@@ -72,6 +88,9 @@
     "status": "memory",
     "categoryPath": ["travel", "2026", "sea"],
     "tags": ["літо", "море", "відпочинок"],
+    "location": "Море, Україна",
+    "lat": 48.0000,
+    "lng": 37.0000,
     "imageUrl": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800"
   },
   {
@@ -82,6 +101,9 @@
     "status": "memory",
     "categoryPath": ["personal", "city"],
     "tags": ["весна", "квіти", "природа"],
+    "location": "Ботанічний сад, Київ, Україна",
+    "lat": 50.4501,
+    "lng": 30.5234,
     "imageUrl": "https://images.unsplash.com/photo-1522383225653-ed111181a951?w=800"
   },
   {
@@ -115,7 +137,9 @@
     "categoryPath": ["travel", "2027"],
     "tags": ["відпочинок", "друзі", "зима"],
     "imageUrl": "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=800",
-    "location": "Ліс, Україна"
+    "location": "Ліс, Україна",
+    "lat": 48.0000,
+    "lng": 37.0000
   },
   {
     "id": "post-12",
@@ -126,6 +150,8 @@
     "categoryPath": ["personal", "city"],
     "tags": ["зима", "сніг", "київ"],
     "imageUrl": "https://images.unsplash.com/photo-1483664852095-d6cc6870702d?w=800",
-    "location": "Київ, Україна"
+    "location": "Київ, Україна",
+    "lat": 50.4501,
+    "lng": 30.5234
   }
 ]
