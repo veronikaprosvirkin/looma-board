@@ -6,6 +6,16 @@ import 'leaflet/dist/leaflet.css';
 import { postsService } from '../services/postsService';
 import PostPreviewModal from '../components/board/PostPreviewModal';
 import './ContactsPage.scss';
+import MarkerClusterGroup from 'react-leaflet-cluster';
+
+function createClusterIcon(cluster) {
+  const count = cluster.getChildCount();
+  return L.divIcon({
+    html: `<span class="custom-cluster-pin__badge">${count}</span>`,
+    className: 'custom-cluster-pin',
+    iconSize: L.point(34, 34, true),
+  });
+}
 
 function createMarkerIcon(status) {
   const cls = status === 'memory' ? 'is-memory' : 'is-plan';
@@ -35,6 +45,7 @@ export default function ContactsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedPost, setSelectedPost] = useState(null);
   const [focusLocation, setFocusLocation] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'memory' | 'plan'
 
   useEffect(() => {
     async function loadPosts() {
@@ -57,6 +68,21 @@ export default function ContactsPage() {
     [posts]
   );
 
+  const filteredPosts = useMemo(() => {
+    if (statusFilter === 'all') return locatedPosts;
+    return locatedPosts.filter((post) => post.status === statusFilter);
+  }, [locatedPosts, statusFilter]);
+
+  useEffect(() => {
+    if (
+      focusLocation &&
+      statusFilter !== 'all' &&
+      focusLocation.status !== statusFilter
+    ) {
+      setFocusLocation(null);
+    }
+  }, [statusFilter, focusLocation]);
+
   const defaultCenter = [49.4, 28.5]; // центр України
 
   if (isLoading) {
@@ -66,10 +92,37 @@ export default function ContactsPage() {
   return (
     <div className="contacts-page">
       <div className="contacts-page__header">
-        <h2>Мапа локацій</h2>
-        <span className="contacts-page__count">
-          {locatedPosts.length} {locatedPosts.length === 1 ? 'місце' : 'місць'}
-        </span>
+        <div className="contacts-page__title-wrap">
+          <h2>Мапа локацій</h2>
+          <span className="contacts-page__count">
+            {filteredPosts.length}{' '}
+            {filteredPosts.length === 1 ? 'місце' : 'місць'}
+          </span>
+        </div>
+
+        <div className="contacts-page__filters">
+          <button
+            type="button"
+            className={statusFilter === 'all' ? 'is-active' : ''}
+            onClick={() => setStatusFilter('all')}
+          >
+            Усі ({locatedPosts.length})
+          </button>
+          <button
+            type="button"
+            className={`is-memory ${statusFilter === 'memory' ? 'is-active' : ''}`}
+            onClick={() => setStatusFilter('memory')}
+          >
+            Спогади ({locatedPosts.filter((p) => p.status === 'memory').length})
+          </button>
+          <button
+            type="button"
+            className={`is-plan ${statusFilter === 'plan' ? 'is-active' : ''}`}
+            onClick={() => setStatusFilter('plan')}
+          >
+            Плани ({locatedPosts.filter((p) => p.status === 'plan').length})
+          </button>
+        </div>
       </div>
 
       <div className="contacts-page__layout">
@@ -81,60 +134,67 @@ export default function ContactsPage() {
             scrollWheelZoom
           >
             <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution="Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
             />
+            <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}" />
 
             <MapFlyTo target={focusLocation} />
 
-            {locatedPosts.map((post) => (
-              <Marker
-                key={post.id}
-                position={[post.lat, post.lng]}
-                icon={createMarkerIcon(post.status)}
-              >
-                <Popup className="map-popup">
-                  <div className="map-popup__card">
-                    {post.imageUrl && (
-                      <img
-                        src={post.imageUrl}
-                        alt={post.title}
-                        className="map-popup__img"
-                      />
-                    )}
-                    <h4 className="map-popup__title">{post.title}</h4>
-                    <p className="map-popup__meta">
-                      <MapPin size={13} />
-                      <span>{post.location}</span>
-                    </p>
-                    <p className="map-popup__meta">
-                      <Calendar size={13} />
-                      <span>{post.date}</span>
-                    </p>
-                    <button
-                      type="button"
-                      className="map-popup__btn"
-                      onClick={() => setSelectedPost(post)}
-                    >
-                      <ExternalLink size={13} />
-                      <span>Відкрити запис</span>
-                    </button>
-                  </div>
-                </Popup>
-              </Marker>
-            ))}
+            <MarkerClusterGroup
+              chunkedLoading
+              iconCreateFunction={createClusterIcon}
+              maxClusterRadius={45}
+            >
+              {filteredPosts.map((post) => (
+                <Marker
+                  key={post.id}
+                  position={[post.lat, post.lng]}
+                  icon={createMarkerIcon(post.status)}
+                >
+                  <Popup className="map-popup">
+                    <div className="map-popup__card">
+                      {post.imageUrl && (
+                        <img
+                          src={post.imageUrl}
+                          alt={post.title}
+                          className="map-popup__img"
+                        />
+                      )}
+                      <h4 className="map-popup__title">{post.title}</h4>
+                      <p className="map-popup__meta">
+                        <MapPin size={13} />
+                        <span>{post.location}</span>
+                      </p>
+                      <p className="map-popup__meta">
+                        <Calendar size={13} />
+                        <span>{post.date}</span>
+                      </p>
+                      <button
+                        type="button"
+                        className="map-popup__btn"
+                        onClick={() => setSelectedPost(post)}
+                      >
+                        <ExternalLink size={13} />
+                        <span>Відкрити запис</span>
+                      </button>
+                    </div>
+                  </Popup>
+                </Marker>
+              ))}
+            </MarkerClusterGroup>
           </MapContainer>
         </div>
 
         <aside className="contacts-page__list">
           <h3>Збережені точки</h3>
 
-          {locatedPosts.length === 0 ? (
+          {filteredPosts.length === 0 ? (
             <p className="contacts-page__empty">
               Поки немає записів із координатами.
             </p>
           ) : (
-            locatedPosts.map((post) => (
+            filteredPosts.map((post) => (
               <button
                 key={post.id}
                 type="button"

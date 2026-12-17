@@ -127,7 +127,7 @@ export default function BoardPage({ selectedCategory = 'all' }) {
   const paginatedPosts = filteredPosts.slice((currentPage - 1) * 10, currentPage * 10);
 
   if (isLoading) return <div className="board-page">Завантаження записів...</div>;
-
+  console.log('selectedCategory:', selectedCategory);
   return (
     <div className="board-page">
       {error && <div className="board-page__error">{error}</div>}

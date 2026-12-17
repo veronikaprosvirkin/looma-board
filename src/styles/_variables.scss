@@ -41,12 +41,12 @@ $indent-step: 16px;
 
 // summer
 [data-season='summer'] {
-  --bg-page: #1d1a11;
-  --bg-surface: #292417;
-  --bg-subtle: #38311f;
-  --border-color: #52472d;
-  --text-primary: #fffdf5;
-  --text-secondary: #d4cbb0;
-  --accent-memory: #f4a261; // Захід сонця
-  --accent-plan: #e9c46a;   // Сонячний золотий
+  --bg-page: #1b1418;        
+  --bg-surface: #271d23;     
+  --bg-subtle: #352730;      // Ховер / активні елементи
+  --border-color: #4f3b47;   // Делікатні рамки
+  --text-primary: #fff7fa;   // Теплий молочно-рожевий текст
+  --text-secondary: #d8c2cd; // Приглушений текст
+  --accent-memory: #f4a6c1;  // Ніжний рожевий (спогади)
+  --accent-plan: #f3d27a;    // М'яке сонячне золото (плани)
 }
