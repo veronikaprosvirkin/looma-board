@@ -44,6 +44,21 @@
     }
   }
 
+  &__add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--accent-memory) !important;
+    color: #140e0b !important;
+    border-color: var(--accent-memory) !important;
+    font-weight: 600;
+
+    &:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+  }
+
   button,
   select {
     padding: 8px 14px;

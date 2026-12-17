@@ -9,7 +9,7 @@ function toDateKey(year, month, day) {
   return `${year}-${m}-${d}`;
 }
 
-export default function BoardCalendar({ posts = [], onSelectPost }) {
+export default function BoardCalendar({ posts = [], onSelectPost, onCreatePost }) {
   const [currentDate, setCurrentDate] = useState(() => new Date());
 
   const year = currentDate.getFullYear();
@@ -29,8 +29,8 @@ export default function BoardCalendar({ posts = [], onSelectPost }) {
   const startOffset = (new Date(year, month, 1).getDay() + 6) % 7;
 
   const monthLabel = currentDate
-  .toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })
-  .replace(/\s*р\.?$/i, '');
+    .toLocaleDateString('uk-UA', { month: 'long', year: 'numeric' })
+    .replace(/\s*р\.?$/i, '');
 
   const todayKey = useMemo(() => {
     const now = new Date();
@@ -82,11 +82,17 @@ export default function BoardCalendar({ posts = [], onSelectPost }) {
             <button
               key={dateKey}
               type="button"
-              className={`board-calendar__cell ${primaryPost ? 'has-post' : ''} ${
+              className={`board-calendar__cell ${primaryPost ? 'has-post' : 'is-day-empty'} ${
                 isToday ? 'is-today' : ''
               }`}
-              disabled={!primaryPost}
-              onClick={() => primaryPost && onSelectPost?.(primaryPost)}
+              onClick={() => {
+                if (primaryPost) {
+                  onSelectPost?.(primaryPost);
+                } else {
+                  onCreatePost?.(dateKey);
+                }
+              }}
+              title={primaryPost ? primaryPost.title : `Додати запис на ${dateKey}`}
             >
               {primaryPost?.imageUrl && (
                 <img

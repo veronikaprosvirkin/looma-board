@@ -20,9 +20,22 @@ export const postsService = {
       const postWithId = { ...newPost, id: `post-${Date.now()}` };
       const updated = [postWithId, ...posts];
       localStorage.setItem(POSTS_KEY, JSON.stringify(updated));
-      return postWithId;
+      return updated;
     } catch (error) {
       throw new Error('Не вдалося зберегти запис.', { cause: error });
+    }
+  },
+
+  async updatePost(updatedPost) {
+    try {
+      const posts = await this.getAllPosts();
+      const updated = posts.map((post) =>
+        post.id === updatedPost.id ? { ...post, ...updatedPost } : post
+      );
+      localStorage.setItem(POSTS_KEY, JSON.stringify(updated));
+      return updated;
+    } catch (error) {
+      throw new Error('Не вдалося оновити запис.', { cause: error });
     }
   },
 

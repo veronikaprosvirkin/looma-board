@@ -1,14 +1,17 @@
 import { useState } from 'react';
+import { MoreHorizontal, Pencil, Share2, Trash2 } from 'lucide-react';
 import Modal from '../ui/Modal';
 import './PostPreviewModal.scss';
-import {exportPostCard} from '../../utils/exportPostCard';
+import { exportPostCard } from '../../utils/exportPostCard';
 
 export default function PostPreviewModal({ post, onClose, onDelete, onEdit }) {
   const [isCopied, setIsCopied] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
+  const [showActionsMenu, setShowActionsMenu] = useState(false);
 
   const handleClose = () => {
     setShowShareMenu(false);
+    setShowActionsMenu(false);
     setIsCopied(false);
     onClose?.();
   };
@@ -26,7 +29,7 @@ export default function PostPreviewModal({ post, onClose, onDelete, onEdit }) {
     telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`,
     threads: `https://www.threads.net/intent/post?text=${encodedText}`,
     viber: `viber://forward?text=${encodedText}`,
-};
+  };
 
   const handleOpenSocial = (url) => {
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -38,8 +41,11 @@ export default function PostPreviewModal({ post, onClose, onDelete, onEdit }) {
       setIsCopied(true);
       setTimeout(() => setIsCopied(false), 2000);
     } catch {
+      // ігноруємо помилку буфера обміну
     }
   };
+
+  const hasActions = Boolean(onEdit || onDelete);
 
   return (
     <Modal
@@ -112,36 +118,70 @@ export default function PostPreviewModal({ post, onClose, onDelete, onEdit }) {
           </button>
           <button type="button" onClick={() => exportPostCard(post)}>
             Зберегти PNG
-        </button>
+          </button>
         </div>
       )}
 
-      <div className="modal-card__actions">
-        {onDelete && (
+      <div className="post-preview__actions">
+        <div className="post-preview__menu-wrap">
           <button
             type="button"
-            className="is-danger"
-            onClick={() => onDelete(post)}
+            className="post-preview__dots-btn"
+            onClick={() => setShowActionsMenu((prev) => !prev)}
+            aria-label="Дії із записом"
+            title="Дії"
           >
-            Видалити
+            <MoreHorizontal size={18} />
           </button>
-        )}
 
-        {onEdit && (
-          <button type="button" onClick={() => onEdit(post)}>
-            Редагувати
-          </button>
-        )}
+          {showActionsMenu && (
+            <div className="post-preview__dropdown">
+              {onEdit && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowActionsMenu(false);
+                    onEdit(post);
+                  }}
+                >
+                  <Pencil size={15} />
+                  <span>Редагувати</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowActionsMenu(false);
+                  setShowShareMenu((prev) => !prev);
+                }}
+              >
+                <Share2 size={15} />
+                <span>{showShareMenu ? 'Згорнути шарінг' : 'Поділитися'}</span>
+              </button>
+
+              {hasActions && onDelete && (
+                <button
+                  type="button"
+                  className="is-danger"
+                  onClick={() => {
+                    setShowActionsMenu(false);
+                    onDelete(post);
+                  }}
+                >
+                  <Trash2 size={15} />
+                  <span>Видалити</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
 
         <button
           type="button"
-          className="is-primary"
-          onClick={() => setShowShareMenu((prev) => !prev)}
+          className="post-preview__close-btn"
+          onClick={handleClose}
         >
-          {showShareMenu ? 'Згорнути' : 'Поділитися'}
-        </button>
-
-        <button type="button" onClick={handleClose}>
           Закрити
         </button>
       </div>

@@ -1,14 +1,14 @@
 import { useState, useEffect, useMemo } from 'react';
+import { Plus } from 'lucide-react';
 import { postsService } from '../services/postsService';
 import PostCard from '../components/board/PostCard';
-import './BoardPage.scss';
 import Modal from '../components/ui/Modal';
 import PostPreviewModal from '../components/board/PostPreviewModal';
+import PostFormModal from '../components/board/PostFormModal';
 import BoardCalendar from '../components/board/BoardCalendar';
-
+import './BoardPage.scss';
 
 export default function BoardPage({ selectedCategory = 'all' }) {
-
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -17,9 +17,10 @@ export default function BoardPage({ selectedCategory = 'all' }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState('newest');
   const [currentPage, setCurrentPage] = useState(1);
+
   const [viewMode, setViewMode] = useState(() => {
-  return localStorage.getItem('loomaboard_view_mode') || 'calendar';
-});
+    return localStorage.getItem('loomaboard_view_mode') || 'calendar';
+  });
 
   const handleChangeView = (mode) => {
     setViewMode(mode);
@@ -28,6 +29,11 @@ export default function BoardPage({ selectedCategory = 'all' }) {
 
   const [postToDelete, setPostToDelete] = useState(null);
   const [selectedPost, setSelectedPost] = useState(null);
+
+  // Стани для форми створення / редагування
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingPost, setEditingPost] = useState(null);
+  const [defaultDate, setDefaultDate] = useState('');
 
   useEffect(() => {
     async function loadPosts() {
@@ -59,13 +65,17 @@ export default function BoardPage({ selectedCategory = 'all' }) {
     if (statusFilter !== 'all') {
       result = result.filter((post) => post.status === statusFilter);
     }
+
     if (searchQuery.trim()) {
       const query = searchQuery.trim().toLowerCase();
-      result = result.filter((post) =>
-        post.title.toLowerCase().includes(query) ||
-        post.description?.toLowerCase().includes(query) || post.tags?.some((tag) => tag.toLowerCase().includes(query))
+      result = result.filter(
+        (post) =>
+          post.title.toLowerCase().includes(query) ||
+          post.description?.toLowerCase().includes(query) ||
+          post.tags?.some((tag) => tag.toLowerCase().includes(query))
       );
     }
+
     if (sortOrder === 'newest') {
       result.sort((a, b) => new Date(b.date) - new Date(a.date));
     } else if (sortOrder === 'oldest') {
@@ -75,17 +85,43 @@ export default function BoardPage({ selectedCategory = 'all' }) {
     return result;
   }, [posts, selectedCategory, statusFilter, searchQuery, sortOrder]);
 
+  const handleOpenCreate = (dateKey = '') => {
+    setEditingPost(null);
+    setDefaultDate(dateKey);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenEdit = (post) => {
+    setSelectedPost(null); // закриваємо прев'ю
+    setEditingPost(post);
+    setDefaultDate(post.date || '');
+    setIsFormOpen(true);
+  };
+
+  const handleFormSubmit = async (payload) => {
+    try {
+      const updated = editingPost
+        ? await postsService.updatePost(payload)
+        : await postsService.createPost(payload);
+      setPosts(updated);
+      setEditingPost(null);
+      setDefaultDate('');
+    } catch (err) {
+      setError(err.message || 'Не вдалося зберегти запис');
+    }
+  };
+
   const handleConfirmDelete = async () => {
-  if (!postToDelete) return;
-  try {
-    const updated = await postsService.deletePost(postToDelete.id);
-    setPosts(updated);
-    setPostToDelete(null);
-    setSelectedPost(null);
-  } catch (err) {
-    setError(err.message || 'Не вдалося видалити запис');
-  }
-};
+    if (!postToDelete) return;
+    try {
+      const updated = await postsService.deletePost(postToDelete.id);
+      setPosts(updated);
+      setPostToDelete(null);
+      setSelectedPost(null);
+    } catch (err) {
+      setError(err.message || 'Не вдалося видалити запис');
+    }
+  };
 
   const totalPages = Math.ceil(filteredPosts.length / 10);
   const paginatedPosts = filteredPosts.slice((currentPage - 1) * 10, currentPage * 10);
@@ -95,56 +131,73 @@ export default function BoardPage({ selectedCategory = 'all' }) {
   return (
     <div className="board-page">
       {error && <div className="board-page__error">{error}</div>}
+
       <div className="board-toolbar">
         <div className="board-toolbar__left">
-        <input type="search" placeholder="Пошук за назвою, описом, тегами..." 
-        value={searchQuery} 
-        onChange={(e) => setSearchQuery(e.target.value)} 
-        />
+          <input
+            type="search"
+            placeholder="Пошук за назвою, описом, тегами..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
 
-        <button
-        type="button"
-        className={statusFilter === 'all' ? 'active' : ''}
-        onClick={() => setStatusFilter('all')}>
-          Усі
-        </button>
+          <button
+            type="button"
+            className={statusFilter === 'all' ? 'active' : ''}
+            onClick={() => setStatusFilter('all')}
+          >
+            Усі
+          </button>
 
-        <button
-        type="button"
-        className={statusFilter === 'memory' ? 'active' : ''}
-        onClick={() => setStatusFilter('memory')}>
-          Спогади
-        </button>
+          <button
+            type="button"
+            className={statusFilter === 'memory' ? 'active' : ''}
+            onClick={() => setStatusFilter('memory')}
+          >
+            Спогади
+          </button>
 
-        <button
-        type="button"
-        className={statusFilter === 'plan' ? 'active' : ''}
-        onClick={() => setStatusFilter('plan')}>
-          Плани
-        </button>
+          <button
+            type="button"
+            className={statusFilter === 'plan' ? 'active' : ''}
+            onClick={() => setStatusFilter('plan')}
+          >
+            Плани
+          </button>
         </div>
 
         <div className="board-toolbar__right">
-        <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)}>
-          <option value="newest">Спочатку нові</option>
-          <option value="oldest">Спочатку старі</option>
-        </select>
+          <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)}>
+            <option value="newest">Спочатку нові</option>
+            <option value="oldest">Спочатку старі</option>
+          </select>
 
-        <button
-          type="button"
-          className={viewMode === 'calendar' ? 'active' : ''}
-          onClick={() => handleChangeView('calendar')}
-        >
-          Calendar View
-        </button>
+          <button
+            type="button"
+            className={viewMode === 'calendar' ? 'active' : ''}
+            onClick={() => handleChangeView('calendar')}
+          >
+            Calendar View
+          </button>
 
-        <button
-          type="button"
-          className={viewMode === 'feed' ? 'active' : ''}
-          onClick={() => handleChangeView('feed')}
-        >
-          Feed View
-        </button>
+          <button
+            type="button"
+            className={viewMode === 'feed' ? 'active' : ''}
+            onClick={() => handleChangeView('feed')}
+          >
+            Feed View
+          </button>
+
+          {/* ОСЬ ТУТ ПЛЮСИК — кнопка створення нового запису */}
+          <button
+            type="button"
+            className="board-toolbar__add-btn"
+            onClick={() => handleOpenCreate('')}
+            title="Створити новий запис"
+          >
+            <Plus size={16} strokeWidth={2.2} />
+            <span>Новий запис</span>
+          </button>
         </div>
       </div>
 
@@ -189,34 +242,38 @@ export default function BoardPage({ selectedCategory = 'all' }) {
         <BoardCalendar
           posts={filteredPosts}
           onSelectPost={(post) => setSelectedPost(post)}
+          onCreatePost={handleOpenCreate}
         />
       )}
 
       <Modal
         isOpen={Boolean(postToDelete)}
-        title = "Видалити запис ? "
-        onClose={() => setPostToDelete(null)}>
+        title="Видалити запис?"
+        onClose={() => setPostToDelete(null)}
+      >
         <div className="modal-card__actions">
-          <button
-            type="button"
-            className="modal-card__actions button"
-            onClick={() => setPostToDelete(null)}
-          >
+          <button type="button" onClick={() => setPostToDelete(null)}>
             Скасувати
           </button>
-          <button
-            type="button"
-            className="is-danger"
-            onClick={handleConfirmDelete}
-          >
+          <button type="button" className="is-danger" onClick={handleConfirmDelete}>
             Видалити
           </button>
         </div>
       </Modal>
+
       <PostPreviewModal
         post={selectedPost}
         onClose={() => setSelectedPost(null)}
         onDelete={(post) => setPostToDelete(post)}
+        onEdit={handleOpenEdit}
+      />
+
+      <PostFormModal
+        isOpen={isFormOpen}
+        initialPost={editingPost}
+        defaultDate={defaultDate}
+        onClose={() => setIsFormOpen(false)}
+        onSubmit={handleFormSubmit}
       />
     </div>
   );
