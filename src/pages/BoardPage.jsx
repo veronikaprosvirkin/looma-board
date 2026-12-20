@@ -7,11 +7,13 @@ import PostPreviewModal from '../components/board/PostPreviewModal';
 import PostFormModal from '../components/board/PostFormModal';
 import BoardCalendar from '../components/board/BoardCalendar';
 import './BoardPage.scss';
+import { useOutletContext } from 'react-router-dom';
 
-export default function BoardPage({ selectedCategory = 'all' }) {
+export default function BoardPage() {
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const { selectedCategory = 'all' } = useOutletContext() || {};
 
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'memory' | 'plan'
   const [searchQuery, setSearchQuery] = useState('');
@@ -127,7 +129,6 @@ export default function BoardPage({ selectedCategory = 'all' }) {
   const paginatedPosts = filteredPosts.slice((currentPage - 1) * 10, currentPage * 10);
 
   if (isLoading) return <div className="board-page">Завантаження записів...</div>;
-  console.log('selectedCategory:', selectedCategory);
   return (
     <div className="board-page">
       {error && <div className="board-page__error">{error}</div>}
