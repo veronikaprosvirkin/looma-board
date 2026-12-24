@@ -296,9 +296,9 @@ export default function Sidebar({
           {!isCollapsed && <span>Дошка</span>}
         </NavLink>
 
-        <NavLink to="/gallery" className="sidebar__nav-link" title="Галерея 300×300">
+        <NavLink to="/gallery" className="sidebar__nav-link" title="Ідеї">
           <Image size={17} strokeWidth={1.8} className="sidebar__nav-icon" />
-          {!isCollapsed && <span>Галерея 300×300</span>}
+          {!isCollapsed && <span>Ідеї</span>}
         </NavLink>
 
         <NavLink to="/contacts" className="sidebar__nav-link" title="Контакти">

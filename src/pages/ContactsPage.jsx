@@ -61,12 +61,15 @@ export default function ContactsPage() {
   }, []);
 
   const locatedPosts = useMemo(
-    () =>
-      posts.filter(
-        (post) => typeof post.lat === 'number' && typeof post.lng === 'number'
-      ),
-    [posts]
-  );
+  () =>
+    posts.filter(
+      (post) =>
+        post.status !== 'idea' &&
+        typeof post.lat === 'number' &&
+        typeof post.lng === 'number'
+    ),
+  [posts]
+);
 
   const filteredPosts = useMemo(() => {
     if (statusFilter === 'all') return locatedPosts;

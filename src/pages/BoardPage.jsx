@@ -59,6 +59,7 @@ export default function BoardPage() {
 
   const filteredPosts = useMemo(() => {
     let result = [...posts];
+    result = result.filter((post) => post.status !=='idea');
 
     if (selectedCategory !== 'all') {
       result = result.filter((post) => post.categoryPath?.includes(selectedCategory));
