@@ -145,6 +145,7 @@ function CategoryNode({
 }
 
 export default function Sidebar({
+  categoryScope = 'board',
   selectedCategory = 'all',
   onSelectCategory = () => {},
   isCollapsed = false,
@@ -162,20 +163,41 @@ export default function Sidebar({
   const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
-    async function loadData() {
+    async function loadPosts() {
       try {
-        const [loadedCategories, loadedPosts] = await Promise.all([
-          categoriesService.getCategories(),
-          postsService.getAllPosts(),
-        ]);
-        setCategories(loadedCategories);
+        const loadedPosts = await postsService.getAllPosts();
         setPosts(loadedPosts);
       } catch (err) {
-        setErrorMessage(err.message || 'Помилка завантаження даних');
+        setErrorMessage(err.message || 'Помилка завантаження записів');
       }
     }
-    loadData();
+    loadPosts();
   }, []);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function loadCategories() {
+      try {
+        const loadedCategories = await categoriesService.getCategories(categoryScope);
+        if (!isCancelled) {
+          setCategories(loadedCategories);
+          setCreatingFor(null);
+          setModalData(null);
+          setErrorMessage('');
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          setErrorMessage(err.message || 'Помилка завантаження категорій');
+        }
+      }
+    }
+
+    loadCategories();
+    return () => {
+      isCancelled = true;
+    };
+  }, [categoryScope]);
 
   const handleCycleTheme = () => {
     const idx = SEASON_CYCLE.indexOf(theme);
@@ -198,7 +220,11 @@ export default function Sidebar({
     e.preventDefault();
     if (!newFolderName.trim()) return;
     try {
-      const updated = await categoriesService.addCategory(newFolderName, creatingFor.parentId);
+      const updated = await categoriesService.addCategory(
+        newFolderName,
+        creatingFor.parentId,
+        categoryScope
+      );
       setCategories(updated);
       setCreatingFor(null);
       setNewFolderName('');
@@ -210,7 +236,11 @@ export default function Sidebar({
   const handleRenameSubmit = async () => {
     if (!renameValue.trim() || !modalData) return;
     try {
-      const updated = await categoriesService.renameCategory(modalData.id, renameValue);
+      const updated = await categoriesService.renameCategory(
+        modalData.id,
+        renameValue,
+        categoryScope
+      );
       setCategories(updated);
       setModalData(null);
     } catch (err) {
@@ -221,7 +251,7 @@ export default function Sidebar({
   const handleDeleteConfirm = async () => {
     if (!modalData) return;
     try {
-      const updated = await categoriesService.deleteCategory(modalData.id);
+      const updated = await categoriesService.deleteCategory(modalData.id, categoryScope);
       setCategories(updated);
       if (selectedCategory === modalData.id) onSelectCategory('all');
       setModalData(null);
@@ -230,8 +260,13 @@ export default function Sidebar({
     }
   };
 
+  const isGallery = categoryScope === 'gallery';
   const memoriesCount = posts.filter((p) => p.status === 'memory').length;
   const plansCount = posts.filter((p) => p.status === 'plan').length;
+  const ideasCount = posts.filter((p) => p.status === 'idea').length;
+  const allCount = isGallery ? ideasCount : memoriesCount + plansCount;
+  const sectionTitle = isGallery ? 'КАТЕГОРІЇ ІДЕЙ' : 'КОЛЕКЦІЇ';
+  const allLabel = isGallery ? 'Усі ідеї' : 'Усі записи';
   const CurrentSeasonIcon = SEASON_ICONS[theme] || Sparkles;
 
   return (
@@ -280,7 +315,7 @@ export default function Sidebar({
               type="button"
               className={`sidebar__icon-pill ${selectedCategory === 'all' ? 'is-active' : ''}`}
               onClick={() => onSelectCategory('all')}
-              title={`Усі записи (${posts.length})`}
+              title={`${allLabel} (${allCount})`}
             >
               <Layers size={17} strokeWidth={1.8} />
             </button>
@@ -288,7 +323,7 @@ export default function Sidebar({
               type="button"
               className="sidebar__icon-pill"
               onClick={onToggleCollapse}
-              title="Відкрити папки колекцій"
+              title="Відкрити папки"
             >
               <Folder size={17} strokeWidth={1.8} />
             </button>
@@ -296,7 +331,7 @@ export default function Sidebar({
         ) : (
           <>
             <div className="sidebar__header-row">
-              <span className="sidebar__section-title">КОЛЕКЦІЇ</span>
+              <span className="sidebar__section-title">{sectionTitle}</span>
               <button
                 type="button"
                 className="sidebar__new-root-btn"
@@ -347,9 +382,9 @@ export default function Sidebar({
                 >
                   <span className="sidebar__item-left">
                     <span className="sidebar__arrow">◈</span>
-                    <span className="sidebar__label">Усі записи</span>
+                    <span className="sidebar__label">{allLabel}</span>
                   </span>
-                  <span className="sidebar__count">{posts.length}</span>
+                  <span className="sidebar__count">{allCount}</span>
                 </div>
               </li>
 

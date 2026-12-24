@@ -1,12 +1,19 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
 import Sidebar from './Sidebar';
 import Breadcrumbs from '../ui/Breadcrumbs';
 import './AppLayout.scss';
 
 export default function AppLayout() {
+  const { pathname } = useLocation();
+  const categoryScope = pathname.startsWith('/gallery') ? 'gallery' : 'board';
+
   const [selectedCategory, setSelectedCategory] = useState('all');
+
+  useEffect(() => {
+    setSelectedCategory('all');
+  }, [categoryScope]);
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     return localStorage.getItem('loomaboard_sidebar_collapsed') === 'true';
@@ -39,6 +46,7 @@ export default function AppLayout() {
 
       <div className="app-shell__body">
         <Sidebar
+          categoryScope={categoryScope}
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
           isCollapsed={isSidebarCollapsed}
@@ -50,7 +58,7 @@ export default function AppLayout() {
         <main className="app-shell__main">
           <Breadcrumbs />
           <div className="app-shell__content">
-            <Outlet context={{ selectedCategory, setSelectedCategory }} />
+            <Outlet context={{ selectedCategory, setSelectedCategory, categoryScope }} />
           </div>
         </main>
       </div>

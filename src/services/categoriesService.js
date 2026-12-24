@@ -1,20 +1,35 @@
-const CATEGORIES_KEY = 'looma_board_categories';
-
-const DEFAULT_CATEGORIES = [
-  {
-    id: 'travel',
-    label: 'Подорожі',
-    children: [
+const CATEGORIES_CONFIG = {
+  board: {
+    key: 'looma_board_categories',
+    defaults: [
       {
-        id: '2026',
-        label: '2026 рік',
-        children: [{ id: 'mountains', label: 'Гори' }],
+        id: 'travel',
+        label: 'Подорожі',
+        children: [
+          {
+            id: '2026',
+            label: '2026 рік',
+            children: [{ id: 'mountains', label: 'Гори' }],
+          },
+        ],
       },
+      { id: 'personal', label: 'Особисте', children: [] },
+      { id: 'study', label: 'Навчання', children: [] },
     ],
   },
-  { id: 'personal', label: 'Особисте', children: [] },
-  { id: 'study', label: 'Навчання', children: [] },
-];
+  gallery: {
+    key: 'looma_board_gallery_categories',
+    defaults: [
+      { id: 'cafes', label: 'Кафе', children: [] },
+      { id: 'places', label: 'Цікаві місця', children: [] },
+      { id: 'other', label: 'Інше', children: [] },
+    ],
+  },
+};
+
+function getConfig(scope = 'board') {
+  return CATEGORIES_CONFIG[scope] || CATEGORIES_CONFIG.board;
+}
 
 function insertSubcategory(nodes, parentId, newNode) {
   return nodes.map((node) => {
@@ -56,20 +71,22 @@ function removeCategory(nodes, targetId) {
 }
 
 export const categoriesService = {
-  async getCategories() {
+  async getCategories(scope = 'board') {
     try {
-      const saved = localStorage.getItem(CATEGORIES_KEY);
+      const { key, defaults } = getConfig(scope);
+      const saved = localStorage.getItem(key);
       if (saved) return JSON.parse(saved);
-      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(DEFAULT_CATEGORIES));
-      return DEFAULT_CATEGORIES;
+      localStorage.setItem(key, JSON.stringify(defaults));
+      return defaults;
     } catch (error) {
       throw new Error('Не вдалося завантажити категорії.', { cause: error });
     }
   },
 
-  async addCategory(label, parentId = null) {
+  async addCategory(label, parentId = null, scope = 'board') {
     try {
-      const categories = await this.getCategories();
+      const { key } = getConfig(scope);
+      const categories = await this.getCategories(scope);
       const newCategory = {
         id: `cat-${Date.now()}`,
         label: label.trim(),
@@ -80,29 +97,31 @@ export const categoriesService = {
         ? insertSubcategory(categories, parentId, newCategory)
         : [...categories, newCategory];
 
-      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(updated));
+      localStorage.setItem(key, JSON.stringify(updated));
       return updated;
     } catch (error) {
       throw new Error('Не вдалося створити папку.', { cause: error });
     }
   },
 
-  async renameCategory(id, newLabel) {
+  async renameCategory(id, newLabel, scope = 'board') {
     try {
-      const categories = await this.getCategories();
+      const { key } = getConfig(scope);
+      const categories = await this.getCategories(scope);
       const updated = updateCategoryLabel(categories, id, newLabel);
-      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(updated));
+      localStorage.setItem(key, JSON.stringify(updated));
       return updated;
     } catch (error) {
       throw new Error('Не вдалося перейменувати папку.', { cause: error });
     }
   },
 
-  async deleteCategory(id) {
+  async deleteCategory(id, scope = 'board') {
     try {
-      const categories = await this.getCategories();
+      const { key } = getConfig(scope);
+      const categories = await this.getCategories(scope);
       const updated = removeCategory(categories, id);
-      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(updated));
+      localStorage.setItem(key, JSON.stringify(updated));
       return updated;
     } catch (error) {
       throw new Error('Не вдалося видалити папку.', { cause: error });
