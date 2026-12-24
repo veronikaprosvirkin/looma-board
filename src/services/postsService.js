@@ -1,15 +1,18 @@
 import initialPosts from '../data/mockPosts.json';
 import { geocodeLocation } from '../utils/geocodeLocation.js';
+import mockIdeas from '../data/mockIdeas.json';
+import mockPosts from '../data/mockPosts.json';
 
 const POSTS_KEY = 'looma_board_posts';
+const INITIAL_DATA = [...mockIdeas, ...mockPosts, ...initialPosts];
 
 export const postsService = {
   async getAllPosts() {
     try {
       const saved = localStorage.getItem(POSTS_KEY);
       if (saved) return JSON.parse(saved);
-      localStorage.setItem(POSTS_KEY, JSON.stringify(initialPosts));
-      return initialPosts;
+      localStorage.setItem(POSTS_KEY, JSON.stringify(INITIAL_DATA));
+      return INITIAL_DATA;
     } catch (error) {
       throw new Error('Не вдалося завантажити пости.', { cause: error });
     }

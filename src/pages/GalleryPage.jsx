@@ -9,7 +9,7 @@ import Modal from '../components/ui/Modal';
 import './GalleryPage.scss';
 
 export default function GalleryPage() {
-  const { selectedCategory = 'all' } = useOutletContext() || {};
+  const { selectedCategory = 'all', notifyPostsChanged } = useOutletContext() || {};
   const [posts, setPosts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -56,6 +56,7 @@ export default function GalleryPage() {
         ? await postsService.updatePost(payload)
         : await postsService.createPost(payload);
       setPosts(updated);
+      notifyPostsChanged?.();
       setEditingIdea(null);
     } catch (err) {
       setError(err.message || 'Не вдалося зберегти ідею.');
@@ -69,6 +70,7 @@ export default function GalleryPage() {
         categoryPath: [],
       });
       setPosts(updated);
+      notifyPostsChanged?.();
       setConvertingPost(null);
     } catch (err) {
       setError(err.message || 'Не вдалося перетворити ідею.');
@@ -80,6 +82,7 @@ export default function GalleryPage() {
     try {
       const updated = await postsService.deletePost(ideaToDelete.id);
       setPosts(updated);
+      notifyPostsChanged?.();
       setIdeaToDelete(null);
       setActiveIdea(null);
     } catch (err) {

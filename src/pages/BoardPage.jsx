@@ -8,12 +8,24 @@ import PostFormModal from '../components/board/PostFormModal';
 import BoardCalendar from '../components/board/BoardCalendar';
 import './BoardPage.scss';
 import { useOutletContext } from 'react-router-dom';
+import PlanCheckInModal from '../components/board/PlanCheckInModal';
+
+const CHECKIN_DISMISSED_KEY = 'loomaboard_checkin_dismissed_date';
+
+function getTodayKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 
 export default function BoardPage() {
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const { selectedCategory = 'all' } = useOutletContext() || {};
+  const { selectedCategory = 'all', notifyPostsChanged } = useOutletContext() || {};
 
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'memory' | 'plan'
   const [searchQuery, setSearchQuery] = useState('');
@@ -88,6 +100,39 @@ export default function BoardPage() {
     return result;
   }, [posts, selectedCategory, statusFilter, searchQuery, sortOrder]);
 
+  const [checkInDismissedToday, setCheckInDismissedToday] = useState(
+  () => localStorage.getItem(CHECKIN_DISMISSED_KEY) === getTodayKey()
+);
+
+const duePlan = useMemo(() => {
+  if (checkInDismissedToday || isLoading) return null;
+  const today = getTodayKey();
+  return (
+    posts.find(
+      (post) => post.status === 'plan' && post.date && post.date <= today
+    ) || null
+  );
+}, [posts, checkInDismissedToday, isLoading]);
+
+const handleMarkPlanAsMemory = async (plan) => {
+  try {
+    const updated = await postsService.updatePost({ ...plan, status: 'memory' });
+    setPosts(updated);
+    notifyPostsChanged?.();
+  } catch (err) {
+    setError(err.message || 'Не вдалося оновити план');
+  }
+};
+
+const handleReschedulePlan = (plan) => {
+  handleOpenEdit(plan);
+};
+
+const handleDismissCheckIn = () => {
+  localStorage.setItem(CHECKIN_DISMISSED_KEY, getTodayKey());
+  setCheckInDismissedToday(true);
+};
+
   const handleOpenCreate = (dateKey = '') => {
     setEditingPost(null);
     setDefaultDate(dateKey);
@@ -107,6 +152,7 @@ export default function BoardPage() {
         ? await postsService.updatePost(payload)
         : await postsService.createPost(payload);
       setPosts(updated);
+      notifyPostsChanged?.();
       setEditingPost(null);
       setDefaultDate('');
     } catch (err) {
@@ -119,6 +165,7 @@ export default function BoardPage() {
     try {
       const updated = await postsService.deletePost(postToDelete.id);
       setPosts(updated);
+      notifyPostsChanged?.();
       setPostToDelete(null);
       setSelectedPost(null);
     } catch (err) {
@@ -276,6 +323,14 @@ export default function BoardPage() {
         defaultDate={defaultDate}
         onClose={() => setIsFormOpen(false)}
         onSubmit={handleFormSubmit}
+      />
+
+      <PlanCheckInModal
+      plan={!isFormOpen && !postToDelete ? duePlan : null}
+      onMarkAsMemory={handleMarkPlanAsMemory}
+      onReschedule={handleReschedulePlan}
+      onDelete={(plan) => setPostToDelete(plan)}
+      onDismiss={handleDismissCheckIn}
       />
     </div>
   );

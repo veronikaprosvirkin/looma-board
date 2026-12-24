@@ -152,6 +152,7 @@ export default function Sidebar({
   onToggleCollapse = () => {},
   isSliderOpen = true,
   onToggleSlider = () => {},
+  postsVersion = 0,
 }) {
   const { theme, setTheme } = useSeasonTheme();
   const [categories, setCategories] = useState([]);
@@ -172,7 +173,7 @@ export default function Sidebar({
       }
     }
     loadPosts();
-  }, []);
+  }, [postsVersion]);
 
   useEffect(() => {
     let isCancelled = false;

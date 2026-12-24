@@ -10,6 +10,8 @@ export default function AppLayout() {
   const categoryScope = pathname.startsWith('/gallery') ? 'gallery' : 'board';
 
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [postsVersion, setPostsVersion] = useState(0);
+  const notifyPostsChanged = () => setPostsVersion((v) => v + 1);
 
   useEffect(() => {
     setSelectedCategory('all');
@@ -53,12 +55,13 @@ export default function AppLayout() {
           onToggleCollapse={toggleSidebar}
           isSliderOpen={isSliderOpen}
           onToggleSlider={toggleSlider}
+          postsVersion={postsVersion}
         />
 
         <main className="app-shell__main">
           <Breadcrumbs />
           <div className="app-shell__content">
-            <Outlet context={{ selectedCategory, setSelectedCategory, categoryScope }} />
+            <Outlet context={{ selectedCategory, setSelectedCategory, categoryScope, notifyPostsChanged }} />
           </div>
         </main>
       </div>
