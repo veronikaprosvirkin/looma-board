@@ -4,7 +4,7 @@ import mockIdeas from '../data/mockIdeas.json';
 import mockPosts from '../data/mockPosts.json';
 
 const POSTS_KEY = 'looma_board_posts';
-const INITIAL_DATA = [...mockIdeas, ...mockPosts, ...initialPosts];
+const INITIAL_DATA = [...mockIdeas, ...mockPosts];
 
 export const postsService = {
   async getAllPosts() {

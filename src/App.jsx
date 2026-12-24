@@ -9,14 +9,14 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<AppLayout />}>
-          <Route index element={<BoardPage />} />
-          <Route path="gallery" element={<GalleryPage />} />
-          <Route path="contacts" element={<ContactsPage />} />
-          <Route path="auth" element={<AuthPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+        <Route path="/auth" element={<AuthPage />} />
+
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<BoardPage />} />
+          <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/contacts" element={<ContactsPage />} />
+    </Route>
+</Routes>
     </BrowserRouter>
   );
 }
