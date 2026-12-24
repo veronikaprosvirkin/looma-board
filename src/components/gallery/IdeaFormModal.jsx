@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Modal from '../ui/Modal';
+import Button from '../ui/Button';
 
 const EMPTY_IDEA = {
   title: '',
@@ -216,12 +217,12 @@ export default function IdeaFormModal({
         {error && <p className="post-form__error">{error}</p>}
 
         <div className="modal-card__actions">
-          <button type="button" onClick={onClose}>
+          <Button type="button" onClick={onClose}>
             Скасувати
-          </button>
-          <button type="submit" className="is-primary">
+          </Button>
+          <Button type="submit" variant="primary">
             {isEditMode ? 'Зберегти' : 'Додати ідею'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

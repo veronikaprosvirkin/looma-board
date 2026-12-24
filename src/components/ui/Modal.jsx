@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import './Modal.scss';
+import '../../styles/_modals.scss';
 
 export default function Modal({ isOpen, title, onClose, children }) {
   

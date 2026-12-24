@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Modal from '../ui/Modal';
-import './PostFormModal.scss';
+import Button from '../ui/Button';
+import { getTodayKey } from '../../utils/date';
 
 const EMPTY_FORM = {
   title: '',
@@ -11,14 +12,6 @@ const EMPTY_FORM = {
   imageUrl: '',
   description: '',
 };
-
-function getTodayKey() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 export default function PostFormModal({
   isOpen,
@@ -219,13 +212,13 @@ export default function PostFormModal({
         )}
 
         {form.imageUrl.trim() && (
-          <button
+          <Button
             type="button"
             className="post-form__clear-img"
             onClick={() => setForm((prev) => ({ ...prev, imageUrl: '' }))}
           >
             Прибрати фото
-          </button>
+          </Button>
         )}
 
         <div className="post-form__field">
@@ -243,12 +236,12 @@ export default function PostFormModal({
         {error && <p className="post-form__error">{error}</p>}
 
         <div className="modal-card__actions">
-          <button type="button" onClick={onClose}>
+          <Button type="button" onClick={onClose}>
             Скасувати
-          </button>
-          <button type="submit" className="is-primary">
+          </Button>
+          <Button type="submit" variant="primary">
             {isEditMode ? 'Зберегти зміни' : 'Створити запис'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

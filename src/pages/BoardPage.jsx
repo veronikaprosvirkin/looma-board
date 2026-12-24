@@ -1,25 +1,19 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Plus } from 'lucide-react';
 import { postsService } from '../services/postsService';
 import PostCard from '../components/board/PostCard';
 import Modal from '../components/ui/Modal';
+import Button from '../components/ui/Button';
+import Pagination from '../components/ui/Pagination';
 import PostPreviewModal from '../components/board/PostPreviewModal';
 import PostFormModal from '../components/board/PostFormModal';
 import BoardCalendar from '../components/board/BoardCalendar';
+import BoardToolbar from '../components/board/BoardToolbar';
+import { getTodayKey } from '../utils/date';
 import './BoardPage.scss';
 import { useOutletContext } from 'react-router-dom';
 import PlanCheckInModal from '../components/board/PlanCheckInModal';
 
 const CHECKIN_DISMISSED_KEY = 'loomaboard_checkin_dismissed_date';
-
-function getTodayKey() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 
 export default function BoardPage() {
   const [posts, setPosts] = useState([]);
@@ -181,74 +175,17 @@ const handleDismissCheckIn = () => {
     <div className="board-page">
       {error && <div className="board-page__error">{error}</div>}
 
-      <div className="board-toolbar">
-        <div className="board-toolbar__left">
-          <input
-            type="search"
-            placeholder="Пошук за назвою, описом, тегами..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-
-          <button
-            type="button"
-            className={statusFilter === 'all' ? 'active' : ''}
-            onClick={() => setStatusFilter('all')}
-          >
-            Усі
-          </button>
-
-          <button
-            type="button"
-            className={statusFilter === 'memory' ? 'active' : ''}
-            onClick={() => setStatusFilter('memory')}
-          >
-            Спогади
-          </button>
-
-          <button
-            type="button"
-            className={statusFilter === 'plan' ? 'active' : ''}
-            onClick={() => setStatusFilter('plan')}
-          >
-            Плани
-          </button>
-        </div>
-
-        <div className="board-toolbar__right">
-          <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)}>
-            <option value="newest">Спочатку нові</option>
-            <option value="oldest">Спочатку старі</option>
-          </select>
-
-          <button
-            type="button"
-            className={viewMode === 'calendar' ? 'active' : ''}
-            onClick={() => handleChangeView('calendar')}
-          >
-            Calendar View
-          </button>
-
-          <button
-            type="button"
-            className={viewMode === 'feed' ? 'active' : ''}
-            onClick={() => handleChangeView('feed')}
-          >
-            Feed View
-          </button>
-
-          {/* ОСЬ ТУТ ПЛЮСИК — кнопка створення нового запису */}
-          <button
-            type="button"
-            className="board-toolbar__add-btn"
-            onClick={() => handleOpenCreate('')}
-            title="Створити новий запис"
-          >
-            <Plus size={16} strokeWidth={2.2} />
-            <span>Новий запис</span>
-          </button>
-        </div>
-      </div>
+      <BoardToolbar
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        sortOrder={sortOrder}
+        onSortOrderChange={setSortOrder}
+        viewMode={viewMode}
+        onViewModeChange={handleChangeView}
+        onCreatePost={() => handleOpenCreate('')}
+      />
 
       {viewMode === 'feed' && (
         <>
@@ -264,25 +201,14 @@ const handleDismissCheckIn = () => {
           </div>
 
           {totalPages > 1 && (
-            <div className="pagination">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                disabled={currentPage === 1}
-              >
-                Previous
-              </button>
-              <span>
-                {currentPage} of {totalPages}
-              </span>
-              <button
-                type="button"
-                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                disabled={currentPage === totalPages}
-              >
-                Next
-              </button>
-            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPrevious={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              onNext={() =>
+                setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+              }
+            />
           )}
         </>
       )}
@@ -301,12 +227,12 @@ const handleDismissCheckIn = () => {
         onClose={() => setPostToDelete(null)}
       >
         <div className="modal-card__actions">
-          <button type="button" onClick={() => setPostToDelete(null)}>
+          <Button type="button" onClick={() => setPostToDelete(null)}>
             Скасувати
-          </button>
-          <button type="button" className="is-danger" onClick={handleConfirmDelete}>
+          </Button>
+          <Button type="button" variant="danger" onClick={handleConfirmDelete}>
             Видалити
-          </button>
+          </Button>
         </div>
       </Modal>
 

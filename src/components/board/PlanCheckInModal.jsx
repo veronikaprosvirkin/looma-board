@@ -1,5 +1,6 @@
 import { Sparkles, CalendarClock, Trash2 } from 'lucide-react';
 import Modal from '../ui/Modal';
+import Button from '../ui/Button';
 
 export default function PlanCheckInModal({
   plan,
@@ -29,32 +30,32 @@ export default function PlanCheckInModal({
           </p>
 
           <div className="idea-actions__buttons">
-            <button
+            <Button
               type="button"
-              className="is-primary"
+              variant="primary"
               onClick={() => onMarkAsMemory(plan)}
             >
               <Sparkles size={15} /> Так, це спогад
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
               onClick={() => onReschedule(plan)}
             >
               <CalendarClock size={15} /> Перенести
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
-              className="is-danger"
+              variant="danger"
               onClick={() => onDelete(plan)}
             >
               <Trash2 size={15} /> Видалити
-            </button>
+            </Button>
 
-            <button type="button" onClick={onDismiss}>
+            <Button type="button" onClick={onDismiss}>
               Нагадати пізніше
-            </button>
+            </Button>
           </div>
         </div>
       )}

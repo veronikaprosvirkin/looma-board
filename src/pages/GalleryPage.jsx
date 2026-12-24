@@ -6,6 +6,7 @@ import { categoriesService } from '../services/categoriesService';
 import IdeaFormModal from '../components/gallery/IdeaFormModal';
 import PostFormModal from '../components/board/PostFormModal';
 import Modal from '../components/ui/Modal';
+import Button from '../components/ui/Button';
 import './GalleryPage.scss';
 
 export default function GalleryPage() {
@@ -195,20 +196,20 @@ export default function GalleryPage() {
             )}
 
             <div className="idea-actions__buttons">
-              <button
+              <Button
                 type="button"
-                className="is-primary"
+                variant="primary"
                 onClick={() => startConvert(activeIdea, 'plan')}
               >
                 <CalendarPlus size={15} /> Запланувати
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => startConvert(activeIdea, 'memory')}
               >
                 <Sparkles size={15} /> Зробити спогадом
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => {
                   setEditingIdea(activeIdea);
@@ -217,14 +218,14 @@ export default function GalleryPage() {
                 }}
               >
                 <Pencil size={15} /> Редагувати
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
-                className="is-danger"
+                variant="danger"
                 onClick={() => setIdeaToDelete(activeIdea)}
               >
                 <Trash2 size={15} /> Видалити
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -236,12 +237,12 @@ export default function GalleryPage() {
         onClose={() => setIdeaToDelete(null)}
       >
         <div className="modal-card__actions">
-          <button type="button" onClick={() => setIdeaToDelete(null)}>
+          <Button type="button" onClick={() => setIdeaToDelete(null)}>
             Скасувати
-          </button>
-          <button type="button" className="is-danger" onClick={handleConfirmDelete}>
+          </Button>
+          <Button type="button" variant="danger" onClick={handleConfirmDelete}>
             Видалити
-          </button>
+          </Button>
         </div>
       </Modal>
 
